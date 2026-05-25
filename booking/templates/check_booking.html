@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-5">
+
+  <h1 class="fw-bold mb-4">
+    Cek Status Booking
+  </h1>
+
+  <form method="GET" class="mb-5">
+
+    <div class="row">
+
+      <div class="col-lg-10">
+
+        <input
+          type="text"
+          name="phone"
+          class="form-control form-control-lg"
+          placeholder="Masukkan nomor HP"
+        >
+
+      </div>
+
+      <div class="col-lg-2">
+
+        <button class="btn btn-dark btn-lg w-100">
+          Cari
+        </button>
+
+      </div>
+
+    </div>
+
+  </form>
+
+  {% for booking in bookings %}
+
+  <div class="card mb-3 shadow-sm">
+
+    <div class="card-body">
+
+      <h4>{{ booking.field.name }}</h4>
+
+      <p>
+        {{ booking.booking_date }}
+        -
+        {{ booking.booking_time }}
+      </p>
+
+      <span class="badge bg-primary">
+        {{ booking.status }}
+      </span>
+
+    </div>
+
+  </div>
+
+  {% empty %}
+
+  <div class="alert alert-warning">
+    Tidak ada booking ditemukan.
+  </div>
+
+  {% endfor %}
+
+</div>
+
+{% endblock %}
