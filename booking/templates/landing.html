@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="hero-section">
+
+  <div class="container text-center text-white">
+
+    <h1 class="hero-title">
+      SportBook
+    </h1>
+
+    <p class="hero-subtitle">
+      Booking lapangan futsal, badminton, dan basket premium secara online.
+    </p>
+
+    <a
+      href="/login/"
+      class="btn btn-warning btn-lg px-5 py-3 rounded-pill fw-bold"
+    >
+      Login Sekarang
+    </a>
+
+  </div>
+
+</section>
+
+<section class="py-5 bg-light">
+
+  <div class="container">
+
+    <div class="text-center mb-5">
+
+      <h2 class="section-title">
+        Lapangan Tersedia
+      </h2>
+
+    </div>
+
+    <div class="row g-4">
+
+      {% for field in fields %}
+
+      <div class="col-lg-4">
+
+        <div class="card shadow-lg h-100">
+
+          {% if field.image %}
+
+          <img
+            src="{{ field.image }}"
+            class="card-img-top"
+          >
+
+          {% endif %}
+
+          <div class="card-body p-4">
+
+            <span class="badge-custom">
+
+              {{ field.category }}
+
+            </span>
+
+            <h4 class="fw-bold mt-3">
+
+              {{ field.name }}
+
+            </h4>
+
+            <h5 class="text-warning fw-bold">
+
+              Rp {{ field.price }}
+
+            </h5>
+
+            <a
+              href="/login/"
+              class="btn btn-dark w-100 rounded-pill mt-3"
+            >
+              Login Untuk Booking
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+</section>
+
+{% endblock %}

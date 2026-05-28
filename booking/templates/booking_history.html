@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-5">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-5">
+
+    <div>
+
+      <h1 class="fw-bold mb-1">
+        Riwayat Booking
+      </h1>
+
+      <p class="text-muted mb-0">
+        Semua booking yang pernah dilakukan
+      </p>
+
+    </div>
+
+    <a
+      href="/"
+      class="btn btn-dark"
+    >
+      Dashboard
+    </a>
+
+  </div>
+
+  <!-- LIST BOOKING -->
+  <div class="row g-4">
+
+    {% for booking in bookings %}
+
+    <div class="col-lg-6">
+
+      <div class="card border-0 shadow-lg rounded-4 h-100 overflow-hidden">
+
+        <!-- HEADER -->
+        <div class="p-4
+          {% if booking.status == 'Confirmed' %}
+            bg-success text-white
+
+          {% elif booking.status == 'Cancelled' %}
+            bg-danger text-white
+
+          {% else %}
+            bg-warning
+          {% endif %}
+        ">
+
+          <div class="d-flex justify-content-between align-items-center">
+
+            <h4 class="fw-bold mb-0">
+              {{ booking.field.name }}
+            </h4>
+
+            <span class="badge bg-dark px-3 py-2">
+
+              {{ booking.status }}
+
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="card-body p-4">
+
+          <div class="mb-3">
+
+            <strong>Kategori:</strong>
+            <br>
+
+            {{ booking.field.category }}
+
+          </div>
+
+          <div class="mb-3">
+
+            <strong>Tanggal:</strong>
+            <br>
+
+            {{ booking.booking_date }}
+
+          </div>
+
+          <div class="mb-3">
+
+            <strong>Jam:</strong>
+            <br>
+
+            {{ booking.booking_time }}
+
+          </div>
+
+          <div class="mb-3">
+
+            <strong>Harga:</strong>
+            <br>
+
+            Rp {{ booking.field.price }}
+
+          </div>
+
+          <div class="mb-3">
+
+            <strong>Metode Pembayaran:</strong>
+            <br>
+
+            {{ booking.payment_method }}
+
+          </div>
+
+          {% if booking.note %}
+
+          <div class="mb-3">
+
+            <strong>Catatan:</strong>
+            <br>
+
+            {{ booking.note }}
+
+          </div>
+
+          {% endif %}
+
+          {% if booking.payment_proof %}
+
+          <div class="mt-4">
+
+            <strong>Bukti Pembayaran:</strong>
+
+            <img
+              src="{{ booking.payment_proof.url }}"
+              class="img-fluid rounded shadow mt-2"
+              style="max-height:250px;"
+            >
+
+          </div>
+
+          {% endif %}
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="card-footer bg-white border-0 p-4">
+
+          <a
+            href="/booking-detail/{{ booking.id }}/"
+            class="btn btn-dark w-100"
+          >
+            Lihat Detail
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="col-12">
+
+      <div class="alert alert-info text-center p-5 rounded-4 shadow-sm">
+
+        <h4 class="fw-bold mb-3">
+          Belum Ada Booking
+        </h4>
+
+        <p class="mb-4">
+          Kamu belum pernah melakukan booking lapangan.
+        </p>
+
+        <a
+          href="/booking/"
+          class="btn btn-warning btn-lg"
+        >
+          Booking Sekarang
+        </a>
+
+        <td>
+            {{ booking.duration }} Jam
+        </td>
+      </div>
+
+    </div>
+
+    {% endfor %}
+
+  </div>
+
+</div>
+
+{% endblock %}

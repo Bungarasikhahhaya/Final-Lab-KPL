@@ -1,4 +1,8 @@
 from django.db import models
+from django.contrib.auth.models import User
+
+from datetime import datetime, timedelta
+import uuid
 
 
 # ==========================================
@@ -25,7 +29,6 @@ class Field(models.Model):
     price = models.IntegerField()
 
     image = models.ImageField(
-        upload_to='fields/',
         blank=True,
         null=True
     )
@@ -47,6 +50,7 @@ class Field(models.Model):
         ordering = ['-id']
 
     def __str__(self):
+
         return self.name
 
 
@@ -67,6 +71,32 @@ class Booking(models.Model):
         ('QRIS', 'QRIS'),
     ]
 
+    # ==========================================
+    # GROUP ID UNTUK MULTI BOOKING
+    # ==========================================
+
+    booking_group = models.UUIDField(
+        default=uuid.uuid4,
+        editable=False,
+        db_index=True
+    )
+
+    # ==========================================
+    # USER LOGIN
+    # ==========================================
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='bookings',
+        blank=True,
+        null=True
+    )
+
+    # ==========================================
+    # DATA CUSTOMER
+    # ==========================================
+
     customer_name = models.CharField(
         max_length=100
     )
@@ -75,15 +105,43 @@ class Booking(models.Model):
         max_length=20
     )
 
+    # ==========================================
+    # RELASI LAPANGAN
+    # ==========================================
+
     field = models.ForeignKey(
         Field,
         on_delete=models.CASCADE,
         related_name='bookings'
     )
 
+    # ==========================================
+    # JADWAL BOOKING
+    # ==========================================
+
     booking_date = models.DateField()
 
     booking_time = models.TimeField()
+
+    # ==========================================
+    # DURASI BOOKING
+    # ==========================================
+
+    duration = models.IntegerField(
+        default=1
+    )
+
+    # ==========================================
+    # TOTAL HARGA
+    # ==========================================
+
+    total_price = models.IntegerField(
+        default=0
+    )
+
+    # ==========================================
+    # STATUS BOOKING
+    # ==========================================
 
     status = models.CharField(
         max_length=20,
@@ -92,7 +150,7 @@ class Booking(models.Model):
     )
 
     # ==========================================
-    # FITUR PEMBAYARAN
+    # PEMBAYARAN
     # ==========================================
 
     payment_method = models.CharField(
@@ -142,23 +200,101 @@ class Booking(models.Model):
         )
 
     # ==========================================
-    # AUTO CANCEL BOOKING BENTROK
+    # HITUNG TOTAL HARGA
+    # ==========================================
+
+    def calculate_total_price(self):
+
+        return self.field.price * self.duration
+
+    # ==========================================
+    # GET END TIME
+    # ==========================================
+
+    def get_end_time(self):
+
+        start = datetime.combine(
+            datetime.today(),
+            self.booking_time
+        )
+
+        end = start + timedelta(
+            hours=self.duration
+        )
+
+        return end.time()
+
+    # ==========================================
+    # SAVE BOOKING
     # ==========================================
 
     def save(self, *args, **kwargs):
 
+        # ==========================================
+        # AUTO TOTAL HARGA
+        # ==========================================
+
+        self.total_price = (
+            self.calculate_total_price()
+        )
+
         super().save(*args, **kwargs)
 
-        # Jika booking dikonfirmasi admin
+        # ==========================================
+        # AUTO CANCEL BOOKING BENTROK
+        # ==========================================
+
         if self.status == 'Confirmed':
 
-            Booking.objects.filter(
+            pending_bookings = Booking.objects.filter(
+
                 field=self.field,
+
                 booking_date=self.booking_date,
-                booking_time=self.booking_time,
+
                 status='Pending'
+
             ).exclude(
                 id=self.id
-            ).update(
-                status='Cancelled'
             )
+
+            current_start = datetime.combine(
+                datetime.today(),
+                self.booking_time
+            )
+
+            current_end = (
+                current_start +
+                timedelta(hours=self.duration)
+            )
+
+            for booking in pending_bookings:
+
+                booking_start = datetime.combine(
+                    datetime.today(),
+                    booking.booking_time
+                )
+
+                booking_end = (
+                    booking_start +
+                    timedelta(hours=booking.duration)
+                )
+
+                # ==========================================
+                # CEK APAKAH WAKTU BENTROK
+                # ==========================================
+
+                overlap = (
+
+                    current_start < booking_end and
+                    current_end > booking_start
+
+                )
+
+                if overlap:
+
+                    booking.status = 'Cancelled'
+
+                    booking.save(
+                        update_fields=['status']
+                    )

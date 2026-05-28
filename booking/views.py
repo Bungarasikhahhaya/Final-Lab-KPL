@@ -6,20 +6,79 @@ from django.shortcuts import (
 
 from django.contrib import messages
 
+from django.http import JsonResponse
+
+from django.contrib.auth.decorators import login_required
+
 from .models import Field, Booking
 
-from django.http import JsonResponse
+from datetime import datetime, timedelta
+
+import json
+import uuid
 
 
 # ==========================================
-# HOME PAGE
+# LANDING PAGE / DASHBOARD
 # ==========================================
 
 def home(request):
 
-    category = request.GET.get('category')
+    # ==========================================
+    # USER DASHBOARD
+    # ==========================================
 
-    # FILTER BERDASARKAN KATEGORI
+    if request.user.is_authenticated:
+
+        bookings = Booking.objects.filter(
+            user=request.user
+        ).order_by('-created_at')
+
+        total_booking = bookings.count()
+
+        pending_booking = bookings.filter(
+            status='Pending'
+        ).count()
+
+        confirmed_booking = bookings.filter(
+            status='Confirmed'
+        ).count()
+
+        cancelled_booking = bookings.filter(
+            status='Cancelled'
+        ).count()
+
+        total_spending = sum(
+            booking.total_price
+            for booking in bookings
+        )
+
+        upcoming_bookings = bookings[:5]
+
+        return render(request, 'dashboard.html', {
+
+            'bookings': upcoming_bookings,
+
+            'total_booking': total_booking,
+
+            'pending_booking': pending_booking,
+
+            'confirmed_booking': confirmed_booking,
+
+            'cancelled_booking': cancelled_booking,
+
+            'total_spending': total_spending
+
+        })
+
+    # ==========================================
+    # LANDING PAGE
+    # ==========================================
+
+    category = request.GET.get(
+        'category'
+    )
+
     if category:
 
         fields = Field.objects.filter(
@@ -30,7 +89,6 @@ def home(request):
 
         fields = Field.objects.all()
 
-    # BOOKING YANG SUDAH CONFIRMED
     bookings = Booking.objects.filter(
         status='Confirmed'
     ).order_by(
@@ -38,10 +96,14 @@ def home(request):
         'booking_time'
     )
 
-    return render(request, 'home.html', {
+    return render(request, 'landing.html', {
+
         'fields': fields,
+
         'bookings': bookings,
+
         'selected_category': category
+
     })
 
 
@@ -49,11 +111,26 @@ def home(request):
 # BOOKING PAGE
 # ==========================================
 
+@login_required(login_url='/login/')
 def booking_page(request):
 
     fields = Field.objects.all()
 
-    if request.method == 'POST':
+    # ==========================================
+    # GET PAGE
+    # ==========================================
+
+    if request.method == 'GET':
+
+        return render(request, 'booking.html', {
+            'fields': fields
+        })
+
+    try:
+
+        # ==========================================
+        # FORM DATA
+        # ==========================================
 
         customer_name = request.POST.get(
             'customer_name'
@@ -61,22 +138,6 @@ def booking_page(request):
 
         phone = request.POST.get(
             'phone'
-        )
-
-        booking_date = request.POST.get(
-            'booking_date'
-        )
-
-        booking_time = request.POST.get(
-            'booking_time'
-        )
-
-        field_id = request.POST.get(
-            'field_id'
-        )
-
-        note = request.POST.get(
-            'note'
         )
 
         payment_method = request.POST.get(
@@ -87,86 +148,341 @@ def booking_page(request):
             'payment_proof'
         )
 
-        # VALIDASI LAPANGAN
-        if not field_id:
+        cart_data = request.POST.get(
+            'cart_data'
+        )
+
+        # ==========================================
+        # VALIDASI
+        # ==========================================
+
+        if not cart_data:
 
             messages.error(
                 request,
-                'Silakan pilih lapangan.'
+                'Cart booking kosong.'
             )
 
-            return redirect('/booking/')
+            return redirect('booking')
 
-        field = get_object_or_404(
-            Field,
-            id=field_id
-        )
-
-        # VALIDASI PEMBAYARAN
         if not payment_method:
 
             messages.error(
                 request,
-                'Silakan pilih metode pembayaran.'
+                'Pilih metode pembayaran.'
             )
 
-            return redirect('/booking/')
+            return redirect('booking')
 
-        # VALIDASI BUKTI PEMBAYARAN
         if not payment_proof:
 
             messages.error(
                 request,
-                'Silakan upload bukti pembayaran.'
+                'Upload bukti pembayaran.'
             )
 
-            return redirect('/booking/')
+            return redirect('booking')
 
         # ==========================================
-        # CEK JADWAL YANG SUDAH CONFIRMED
+        # VALIDASI FILE
         # ==========================================
 
-        booking_exists = Booking.objects.filter(
-            field=field,
-            booking_date=booking_date,
-            booking_time=booking_time,
-            status='Confirmed'
-        ).exists()
+        allowed_types = [
 
-        if booking_exists:
+            'image/jpeg',
+            'image/jpg',
+            'image/png'
+
+        ]
+
+        if payment_proof.content_type not in allowed_types:
 
             messages.error(
                 request,
-                'Jadwal sudah penuh karena telah dikonfirmasi admin.'
+                'File harus JPG atau PNG.'
             )
 
-            return redirect('/booking/')
+            return redirect('booking')
+
+        if payment_proof.size > 5 * 1024 * 1024:
+
+            messages.error(
+                request,
+                'Ukuran gambar maksimal 5MB.'
+            )
+
+            return redirect('booking')
 
         # ==========================================
-        # SIMPAN BOOKING
+        # LOAD CART JSON
         # ==========================================
 
-        Booking.objects.create(
-            customer_name=customer_name,
-            phone=phone,
-            booking_date=booking_date,
-            booking_time=booking_time,
-            field=field,
-            note=note,
-            payment_method=payment_method,
-            payment_proof=payment_proof,
-            status='Pending'
+        cart_items = json.loads(
+            cart_data
         )
+
+        if len(cart_items) == 0:
+
+            messages.error(
+                request,
+                'Belum ada booking.'
+            )
+
+            return redirect('booking')
+
+        # ==========================================
+        # GROUP ID
+        # ==========================================
+
+        booking_group = str(
+            uuid.uuid4()
+        )
+
+        created_bookings = []
+
+        total_checkout = 0
+
+        # ==========================================
+        # LOOP BOOKING
+        # ==========================================
+
+        for item in cart_items:
+
+            field = get_object_or_404(
+                Field,
+                id=item['field_id']
+            )
+
+            booking_date = item[
+                'booking_date'
+            ]
+
+            booking_time = item[
+                'booking_time'
+            ]
+
+            duration = int(
+                item['duration']
+            )
+
+            note = item.get(
+                'note',
+                ''
+            )
+
+            # ==========================================
+            # CEK SLOT BENTROK
+            # ==========================================
+
+            confirmed_bookings = Booking.objects.filter(
+
+                field=field,
+
+                booking_date=booking_date,
+
+                status='Confirmed'
+
+            )
+
+            new_start = datetime.strptime(
+                booking_time,
+                '%H:%M'
+            )
+
+            new_end = (
+                new_start +
+                timedelta(hours=duration)
+            )
+
+            overlap_exists = False
+
+            for booking in confirmed_bookings:
+
+                existing_start = datetime.combine(
+                    datetime.today(),
+                    booking.booking_time
+                )
+
+                existing_end = (
+                    existing_start +
+                    timedelta(hours=booking.duration)
+                )
+
+                overlap = (
+
+                    new_start < existing_end and
+                    new_end > existing_start
+
+                )
+
+                if overlap:
+
+                    overlap_exists = True
+                    break
+
+            # ==========================================
+            # JIKA BENTROK
+            # ==========================================
+
+            if overlap_exists:
+
+                messages.error(
+                    request,
+                    f'{field.name} jam {booking_time} sudah penuh.'
+                )
+
+                continue
+
+            # ==========================================
+            # TOTAL HARGA
+            # ==========================================
+
+            total_price = (
+                field.price * duration
+            )
+
+            total_checkout += total_price
+
+            # ==========================================
+            # CREATE BOOKING
+            # ==========================================
+
+            booking = Booking.objects.create(
+
+                user=request.user,
+
+                customer_name=(
+                    customer_name
+                    or request.user.username
+                ),
+
+                phone=(
+                    phone or '-'
+                ),
+
+                field=field,
+
+                booking_date=booking_date,
+
+                booking_time=booking_time,
+
+                duration=duration,
+
+                total_price=total_price,
+
+                note=note,
+
+                payment_method=payment_method,
+
+                payment_proof=payment_proof,
+
+                status='Pending',
+
+                booking_group=booking_group
+
+            )
+
+            created_bookings.append(
+                booking
+            )
+
+        # ==========================================
+        # JIKA SEMUA GAGAL
+        # ==========================================
+
+        if len(created_bookings) == 0:
+
+            messages.error(
+                request,
+                'Semua booking gagal.'
+            )
+
+            return redirect('booking')
+
+        # ==========================================
+        # SUCCESS
+        # ==========================================
 
         messages.success(
             request,
-            'Booking berhasil dibuat dan menunggu konfirmasi admin!'
+            f'Booking berhasil dibuat. '
+            f'Total pembayaran Rp {total_checkout:,}'
         )
 
-        return redirect('/booking/')
+        # ==========================================
+        # REDIRECT DETAIL
+        # ==========================================
 
-    return render(request, 'booking.html', {
-        'fields': fields
+        first_booking = created_bookings[0]
+
+        return redirect(
+            'booking_detail',
+            booking_id=first_booking.id
+        )
+
+    except Exception as e:
+
+        print(e)
+
+        messages.error(
+            request,
+            f'Terjadi error: {e}'
+        )
+
+        return redirect('booking')
+
+
+# ==========================================
+# DETAIL BOOKING
+# ==========================================
+
+@login_required(login_url='/login/')
+def booking_detail(request, booking_id):
+
+    booking = get_object_or_404(
+
+        Booking,
+
+        id=booking_id,
+
+        user=request.user
+
+    )
+
+    # ==========================================
+    # AMBIL SEMUA BOOKING DALAM 1 GROUP
+    # ==========================================
+
+    if booking.booking_group:
+
+        related_bookings = Booking.objects.filter(
+
+            booking_group=booking.booking_group,
+
+            user=request.user
+
+        ).order_by(
+            'booking_date',
+            'booking_time'
+        )
+
+    else:
+
+        related_bookings = [booking]
+
+    total_payment = sum(
+        item.total_price
+        for item in related_bookings
+    )
+
+    return render(request, 'booking_detail.html', {
+
+        'booking': booking,
+
+        'related_bookings': related_bookings,
+
+        'total_payment': total_payment
+
     })
 
 
@@ -174,19 +490,14 @@ def booking_page(request):
 # CEK STATUS BOOKING
 # ==========================================
 
+@login_required(login_url='/login/')
 def check_booking(request):
 
-    bookings = []
-
-    phone = request.GET.get('phone')
-
-    if phone:
-
-        bookings = Booking.objects.filter(
-            phone=phone
-        ).order_by(
-            '-created_at'
-        )
+    bookings = Booking.objects.filter(
+        user=request.user
+    ).order_by(
+        '-created_at'
+    )
 
     return render(request, 'check_booking.html', {
         'bookings': bookings
@@ -197,19 +508,14 @@ def check_booking(request):
 # RIWAYAT BOOKING
 # ==========================================
 
+@login_required(login_url='/login/')
 def booking_history(request):
 
-    bookings = []
-
-    phone = request.GET.get('phone')
-
-    if phone:
-
-        bookings = Booking.objects.filter(
-            phone=phone
-        ).order_by(
-            '-created_at'
-        )
+    bookings = Booking.objects.filter(
+        user=request.user
+    ).order_by(
+        '-created_at'
+    )
 
     return render(request, 'booking_history.html', {
         'bookings': bookings
@@ -227,7 +533,6 @@ def confirm_booking(request, booking_id):
         id=booking_id
     )
 
-    # CONFIRM BOOKING
     booking.status = 'Confirmed'
 
     booking.save()
@@ -262,25 +567,252 @@ def cancel_booking(request, booking_id):
 
     return redirect('/admin/booking/booking/')
 
+
 # ==========================================
 # AJAX CHECK SLOT
 # ==========================================
 
 def check_slot(request):
 
-    field_id = request.GET.get('field_id')
+    field_id = request.GET.get(
+        'field_id'
+    )
 
-    booking_date = request.GET.get('booking_date')
+    booking_date = request.GET.get(
+        'booking_date'
+    )
 
-    booking_time = request.GET.get('booking_time')
+    booking_time = request.GET.get(
+        'booking_time'
+    )
 
-    exists = Booking.objects.filter(
+    duration = int(
+        request.GET.get(
+            'duration',
+            1
+        )
+    )
+
+    if (
+
+        not field_id or
+        not booking_date or
+        not booking_time
+
+    ):
+
+        return JsonResponse({
+            'exists': False
+        })
+
+    confirmed_bookings = Booking.objects.filter(
+
         field_id=field_id,
+
         booking_date=booking_date,
-        booking_time=booking_time,
+
         status='Confirmed'
-    ).exists()
+
+    )
+
+    new_start = datetime.strptime(
+        booking_time,
+        '%H:%M'
+    )
+
+    new_end = (
+        new_start +
+        timedelta(hours=duration)
+    )
+
+    exists = False
+
+    for booking in confirmed_bookings:
+
+        existing_start = datetime.combine(
+            datetime.today(),
+            booking.booking_time
+        )
+
+        existing_end = (
+            existing_start +
+            timedelta(hours=booking.duration)
+        )
+
+        overlap = (
+
+            new_start < existing_end and
+            new_end > existing_start
+
+        )
+
+        if overlap:
+
+            exists = True
+            break
 
     return JsonResponse({
         'exists': exists
     })
+
+
+# ==========================================
+# GET BOOKED TIMES
+# ==========================================
+
+def get_booked_times(request):
+
+    field_id = request.GET.get(
+        'field_id'
+    )
+
+    booking_date = request.GET.get(
+        'booking_date'
+    )
+
+    confirmed_bookings = Booking.objects.filter(
+
+        field_id=field_id,
+
+        booking_date=booking_date,
+
+        status='Confirmed'
+
+    )
+
+    booked_times = []
+
+    for booking in confirmed_bookings:
+
+        start_time = datetime.combine(
+            datetime.today(),
+            booking.booking_time
+        )
+
+        for i in range(
+            booking.duration
+        ):
+
+            booked_hour = (
+                start_time +
+                timedelta(hours=i)
+            )
+
+            booked_times.append(
+                booked_hour.strftime('%H:%M')
+            )
+
+    return JsonResponse({
+        'booked_times': booked_times
+    })
+
+# ==========================================
+# ADMIN DASHBOARD CUSTOM
+# ==========================================
+
+@login_required(login_url='/login/')
+def admin_dashboard(request):
+
+    if not request.user.is_staff:
+
+        return redirect('home')
+
+    bookings = Booking.objects.all().order_by(
+        '-created_at'
+    )
+
+    total_booking = bookings.count()
+
+    pending_booking = bookings.filter(
+        status='Pending'
+    ).count()
+
+    confirmed_booking = bookings.filter(
+        status='Confirmed'
+    ).count()
+
+    cancelled_booking = bookings.filter(
+        status='Cancelled'
+    ).count()
+
+    total_income = sum(
+
+        booking.total_price
+
+        for booking in bookings
+
+        if booking.status == 'Confirmed'
+
+    )
+
+    return render(request, 'admin_dashboard.html', {
+
+        'bookings': bookings,
+
+        'total_booking': total_booking,
+
+        'pending_booking': pending_booking,
+
+        'confirmed_booking': confirmed_booking,
+
+        'cancelled_booking': cancelled_booking,
+
+        'total_income': total_income
+
+    })
+
+
+# ==========================================
+# CONFIRM BOOKING ADMIN
+# ==========================================
+
+@login_required(login_url='/login/')
+def admin_booking_confirm(request, booking_id):
+
+    if not request.user.is_staff:
+
+        return redirect('home')
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id
+    )
+
+    booking.status = 'Confirmed'
+
+    booking.save()
+
+    messages.success(
+        request,
+        'Booking berhasil dikonfirmasi.'
+    )
+
+    return redirect('admin_dashboard')
+
+
+# ==========================================
+# CANCEL BOOKING ADMIN
+# ==========================================
+
+@login_required(login_url='/login/')
+def admin_booking_cancel(request, booking_id):
+
+    if not request.user.is_staff:
+
+        return redirect('home')
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id
+    )
+
+    booking.status = 'Cancelled'
+
+    booking.save()
+
+    messages.success(
+        request,
+        'Booking berhasil dibatalkan.'
+    )
+
+    return redirect('admin_dashboard')

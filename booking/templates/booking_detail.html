@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-5">
+
+  <div class="row justify-content-center">
+
+    <div class="col-lg-8">
+
+      <!-- SUCCESS -->
+      <div class="alert alert-success shadow-sm rounded-4">
+
+        <h4 class="fw-bold mb-2">
+          Booking Berhasil Dibuat 🎉
+        </h4>
+
+        <p class="mb-0">
+          Booking sedang menunggu konfirmasi admin.
+        </p>
+
+      </div>
+
+      <!-- CARD -->
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+        <!-- HEADER -->
+        <div class="bg-dark text-white p-4">
+
+          <h2 class="fw-bold mb-0">
+            Detail Booking
+          </h2>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="card-body p-5">
+
+          <!-- STATUS -->
+          <div class="mb-4">
+
+            <span class="
+              badge
+              px-4
+              py-3
+              fs-6
+
+              {% if booking.status == 'Confirmed' %}
+                bg-success
+
+              {% elif booking.status == 'Cancelled' %}
+                bg-danger
+
+              {% else %}
+                bg-warning text-dark
+
+              {% endif %}
+            ">
+
+              {{ booking.status }}
+
+            </span>
+
+          </div>
+
+          <!-- DETAIL -->
+          <div class="row g-4">
+
+            <div class="col-md-6">
+
+              <div class="border rounded-4 p-4 h-100">
+
+                <h5 class="fw-bold mb-3">
+                  Informasi User
+                </h5>
+
+                <p>
+                  <strong>Nama:</strong>
+                  <br>
+                  {{ booking.customer_name }}
+                </p>
+
+                <p>
+                  <strong>Nomor HP:</strong>
+                  <br>
+                  {{ booking.phone }}
+                </p>
+
+              </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+              <div class="border rounded-4 p-4 h-100">
+
+                <h5 class="fw-bold mb-3">
+                  Informasi Lapangan
+                </h5>
+
+                <p>
+                  <strong>Lapangan:</strong>
+                  <br>
+                  {{ booking.field.name }}
+                </p>
+
+                <p>
+                  <strong>Kategori:</strong>
+                  <br>
+                  {{ booking.field.category }}
+                </p>
+
+                <p>
+                  <strong>Harga:</strong>
+                  <br>
+                  Rp {{ booking.field.price }}
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- JADWAL -->
+          <div class="border rounded-4 p-4 mt-4">
+
+            <h5 class="fw-bold mb-3">
+              Jadwal Booking
+            </h5>
+
+            <p>
+              <strong>Tanggal:</strong>
+              {{ booking.booking_date }}
+            </p>
+
+            <p>
+              <strong>Jam:</strong>
+              {{ booking.booking_time }}
+            </p>
+
+            <p>
+              <strong>Metode Pembayaran:</strong>
+              {{ booking.payment_method }}
+            </p>
+
+            {% if booking.note %}
+
+            <p>
+              <strong>Catatan:</strong>
+              <br>
+              {{ booking.note }}
+            </p>
+
+            <p>
+                <strong>Durasi:</strong>
+                {{ booking.duration }} Jam
+            </p>
+
+            {% endif %}
+
+          </div>
+
+          <!-- BUKTI PEMBAYARAN -->
+          {% if booking.payment_proof %}
+
+          <div class="border rounded-4 p-4 mt-4">
+
+            <h5 class="fw-bold mb-3">
+              Bukti Pembayaran
+            </h5>
+
+            <img
+              src="{{ booking.payment_proof.url }}"
+              class="img-fluid rounded shadow"
+              style="max-height:400px;"
+            >
+
+          </div>
+
+          {% endif %}
+
+          <!-- BUTTON -->
+          <div class="mt-5 d-flex gap-3">
+
+            <a
+              href="/booking-history/"
+              class="btn btn-dark btn-lg w-100"
+            >
+              Riwayat Booking
+            </a>
+
+            <a
+              href="/"
+              class="btn btn-warning btn-lg w-100"
+            >
+              Dashboard
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

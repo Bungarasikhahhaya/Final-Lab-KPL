@@ -1,0 +1,602 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-4 py-lg-5 mt-4">
+
+  <!-- HEADER -->
+  <div class="row align-items-center mb-4 mb-lg-5">
+
+    <div class="col-lg-8 mb-3 mb-lg-0">
+
+      <h1 class="fw-bold mb-2">
+        Dashboard User
+      </h1>
+
+      <p class="text-muted mb-0">
+        Selamat datang kembali,
+        <b>{{ request.user.username }}</b>
+      </p>
+
+    </div>
+
+    <div class="col-lg-4 text-lg-end">
+
+      <a
+        href="/booking/"
+        class="btn btn-warning btn-lg rounded-pill px-4 shadow-sm w-100 w-lg-auto"
+      >
+        + Booking Lapangan
+      </a>
+
+    </div>
+
+  </div>
+
+  <!-- STATISTIC -->
+  <div class="row g-4 mb-5">
+
+    <!-- TOTAL -->
+    <div class="col-6 col-lg-3">
+
+      <div class="card border-0 shadow-lg rounded-4 h-100">
+
+        <div class="card-body text-center p-4">
+
+          <div class="mb-3">
+
+            <div
+              class="bg-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center"
+              style="
+                width:70px;
+                height:70px;
+                font-size:28px;
+              "
+            >
+              📋
+            </div>
+
+          </div>
+
+          <h6 class="text-muted mb-2">
+            Total Booking
+          </h6>
+
+          <h1 class="fw-bold mb-0">
+            {{ total_booking }}
+          </h1>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- PENDING -->
+    <div class="col-6 col-lg-3">
+
+      <div class="card border-0 shadow-lg rounded-4 h-100">
+
+        <div class="card-body text-center p-4">
+
+          <div class="mb-3">
+
+            <div
+              class="bg-warning text-dark rounded-circle d-inline-flex align-items-center justify-content-center"
+              style="
+                width:70px;
+                height:70px;
+                font-size:28px;
+              "
+            >
+              ⏳
+            </div>
+
+          </div>
+
+          <h6 class="text-muted mb-2">
+            Pending
+          </h6>
+
+          <h1 class="fw-bold text-warning mb-0">
+            {{ pending_booking }}
+          </h1>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- CONFIRMED -->
+    <div class="col-6 col-lg-3">
+
+      <div class="card border-0 shadow-lg rounded-4 h-100">
+
+        <div class="card-body text-center p-4">
+
+          <div class="mb-3">
+
+            <div
+              class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center"
+              style="
+                width:70px;
+                height:70px;
+                font-size:28px;
+              "
+            >
+              ✅
+            </div>
+
+          </div>
+
+          <h6 class="text-muted mb-2">
+            Confirmed
+          </h6>
+
+          <h1 class="fw-bold text-success mb-0">
+            {{ confirmed_booking }}
+          </h1>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- CANCELLED -->
+    <div class="col-6 col-lg-3">
+
+      <div class="card border-0 shadow-lg rounded-4 h-100">
+
+        <div class="card-body text-center p-4">
+
+          <div class="mb-3">
+
+            <div
+              class="bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center"
+              style="
+                width:70px;
+                height:70px;
+                font-size:28px;
+              "
+            >
+              ❌
+            </div>
+
+          </div>
+
+          <h6 class="text-muted mb-2">
+            Cancelled
+          </h6>
+
+          <h1 class="fw-bold text-danger mb-0">
+            {{ cancelled_booking }}
+          </h1>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- RECENT BOOKING -->
+  <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-5">
+
+    <!-- HEADER -->
+    <div class="bg-dark text-white p-4">
+
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+
+        <div>
+
+          <h3 class="fw-bold mb-1">
+            Booking Terbaru
+          </h3>
+
+          <p class="mb-0 text-light">
+            Riwayat booking terbaru pengguna
+          </p>
+
+        </div>
+
+        <a
+          href="/booking-history/"
+          class="btn btn-warning mt-3 mt-lg-0"
+        >
+          Lihat Semua
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- BODY -->
+    <div class="card-body p-0">
+
+      <!-- DESKTOP -->
+      <div class="table-responsive d-none d-lg-block">
+
+        <table class="table table-hover align-middle mb-0">
+
+          <thead class="table-light">
+
+            <tr>
+
+              <th class="ps-4">Lapangan</th>
+
+              <th>Tanggal</th>
+
+              <th>Jam</th>
+
+              <th>Durasi</th>
+
+              <th>Total</th>
+
+              <th>Status</th>
+
+              <th class="text-center">Aksi</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            {% for booking in bookings %}
+
+            <tr>
+
+              <!-- LAPANGAN -->
+              <td class="ps-4">
+
+                <div class="d-flex align-items-center">
+
+                  {% if booking.field.image %}
+
+                  <img
+                    src="{{ booking.field.image }}"
+                    class="rounded-3 shadow-sm me-3"
+                    style="
+                      width:70px;
+                      height:70px;
+                      object-fit:cover;
+                    "
+                  >
+
+                  {% endif %}
+
+                  <div>
+
+                    <h6 class="fw-bold mb-1">
+                      {{ booking.field.name }}
+                    </h6>
+
+                    <small class="text-muted">
+                      {{ booking.field.category }}
+                    </small>
+
+                  </div>
+
+                </div>
+
+              </td>
+
+              <!-- TANGGAL -->
+              <td>
+                {{ booking.booking_date }}
+              </td>
+
+              <!-- JAM -->
+              <td>
+                {{ booking.booking_time }}
+              </td>
+
+              <!-- DURASI -->
+              <td>
+                {{ booking.duration }} Jam
+              </td>
+
+              <!-- TOTAL -->
+              <td>
+
+                <span class="fw-bold text-success">
+                  Rp {{ booking.total_price }}
+                </span>
+
+              </td>
+
+              <!-- STATUS -->
+              <td>
+
+                {% if booking.status == 'Pending' %}
+
+                  <span class="badge bg-warning text-dark px-3 py-2">
+                    Pending
+                  </span>
+
+                {% elif booking.status == 'Confirmed' %}
+
+                  <span class="badge bg-success px-3 py-2">
+                    Confirmed
+                  </span>
+
+                {% else %}
+
+                  <span class="badge bg-danger px-3 py-2">
+                    Cancelled
+                  </span>
+
+                {% endif %}
+
+              </td>
+
+              <!-- AKSI -->
+              <td class="text-center">
+
+                <a
+                  href="/booking-detail/{{ booking.id }}/"
+                  class="btn btn-dark btn-sm rounded-pill px-3"
+                >
+                  Detail
+                </a>
+
+              </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+
+              <td colspan="7" class="text-center py-5">
+
+                <h5 class="fw-bold mb-2">
+                  Belum Ada Booking
+                </h5>
+
+                <p class="text-muted mb-3">
+                  Silakan booking lapangan terlebih dahulu.
+                </p>
+
+                <a
+                  href="/booking/"
+                  class="btn btn-warning"
+                >
+                  Booking Sekarang
+                </a>
+
+              </td>
+
+            </tr>
+
+            {% endfor %}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- MOBILE -->
+      <div class="d-lg-none p-3">
+
+        {% for booking in bookings %}
+
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+          {% if booking.field.image %}
+
+          <img
+            src="{{ booking.field.image}}"
+            class="card-img-top"
+            style="
+              height:180px;
+              object-fit:cover;
+            "
+          >
+
+          {% endif %}
+
+          <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-start mb-2">
+
+              <div>
+
+                <h5 class="fw-bold mb-1">
+                  {{ booking.field.name }}
+                </h5>
+
+                <small class="text-muted">
+                  {{ booking.field.category }}
+                </small>
+
+              </div>
+
+              <div>
+
+                {% if booking.status == 'Pending' %}
+
+                  <span class="badge bg-warning text-dark">
+                    Pending
+                  </span>
+
+                {% elif booking.status == 'Confirmed' %}
+
+                  <span class="badge bg-success">
+                    Confirmed
+                  </span>
+
+                {% else %}
+
+                  <span class="badge bg-danger">
+                    Cancelled
+                  </span>
+
+                {% endif %}
+
+              </div>
+
+            </div>
+
+            <hr>
+
+            <div class="mb-2">
+
+              <strong>Tanggal:</strong>
+              {{ booking.booking_date }}
+
+            </div>
+
+            <div class="mb-2">
+
+              <strong>Jam:</strong>
+              {{ booking.booking_time }}
+
+            </div>
+
+            <div class="mb-2">
+
+              <strong>Durasi:</strong>
+              {{ booking.duration }} Jam
+
+            </div>
+
+            <div class="mb-3">
+
+              <strong>Total:</strong>
+
+              <span class="text-success fw-bold">
+                Rp {{ booking.total_price }}
+              </span>
+
+            </div>
+
+            <a
+              href="/booking-detail/{{ booking.id }}/"
+              class="btn btn-dark w-100 rounded-pill"
+            >
+              Lihat Detail
+            </a>
+
+          </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="text-center py-5">
+
+          <h5 class="fw-bold mb-3">
+            Belum Ada Booking
+          </h5>
+
+          <a
+            href="/booking/"
+            class="btn btn-warning"
+          >
+            Booking Sekarang
+          </a>
+
+        </div>
+
+        {% endfor %}
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- QUICK MENU -->
+  <div class="row g-4">
+
+    <div class="col-md-4">
+
+      <a
+        href="/booking/"
+        class="text-decoration-none"
+      >
+
+        <div class="card border-0 shadow-lg rounded-4 text-center p-4 h-100">
+
+          <div class="display-4 mb-3">
+            🏟️
+          </div>
+
+          <h4 class="fw-bold">
+            Booking Baru
+          </h4>
+
+          <p class="text-muted mb-0">
+            Booking lapangan dengan cepat
+          </p>
+
+        </div>
+
+      </a>
+
+    </div>
+
+    <div class="col-md-4">
+
+      <a
+        href="/check-booking/"
+        class="text-decoration-none"
+      >
+
+        <div class="card border-0 shadow-lg rounded-4 text-center p-4 h-100">
+
+          <div class="display-4 mb-3">
+            📅
+          </div>
+
+          <h4 class="fw-bold">
+            Status Booking
+          </h4>
+
+          <p class="text-muted mb-0">
+            Cek status booking terbaru
+          </p>
+
+        </div>
+
+      </a>
+
+    </div>
+
+    <div class="col-md-4">
+
+      <a
+        href="/booking-history/"
+        class="text-decoration-none"
+      >
+
+        <div class="card border-0 shadow-lg rounded-4 text-center p-4 h-100">
+
+          <div class="display-4 mb-3">
+            📖
+          </div>
+
+          <h4 class="fw-bold">
+            Riwayat Booking
+          </h4>
+
+          <p class="text-muted mb-0">
+            Lihat seluruh riwayat booking
+          </p>
+
+        </div>
+
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

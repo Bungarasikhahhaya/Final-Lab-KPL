@@ -2,44 +2,36 @@
 
 {% block content %}
 
-<div class="container py-5">
+<div class="container py-4 py-lg-5">
 
   <div class="row justify-content-center">
 
-    <div class="col-lg-8">
+    <div class="col-12 col-xl-11">
 
       <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
 
         <!-- HEADER -->
-        <div class="bg-dark text-white p-5 text-center">
+        <div class="bg-dark text-white p-4 p-lg-5 text-center">
 
           <h1 class="fw-bold mb-2">
             Booking Lapangan
           </h1>
 
-          <p class="mb-0">
+          <p class="mb-0 opacity-75">
             Booking futsal, badminton, dan basket premium
           </p>
 
         </div>
 
         <!-- BODY -->
-        <div class="card-body p-5">
+        <div class="card-body p-4 p-lg-5">
 
           <!-- ALERT -->
           {% if messages %}
 
             {% for message in messages %}
 
-              <div class="
-                alert
-                {% if message.tags == 'error' %}
-                  alert-danger
-                {% else %}
-                  alert-success
-                {% endif %}
-                alert-dismissible fade show
-              ">
+              <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show">
 
                 {{ message }}
 
@@ -58,281 +50,582 @@
           <!-- FORM -->
           <form
             method="POST"
+            action="{% url 'booking' %}"
             enctype="multipart/form-data"
+            id="bookingForm"
           >
 
             {% csrf_token %}
 
-            <!-- NAMA -->
-            <div class="mb-4">
+            <!-- HIDDEN -->
+            <input
+              type="hidden"
+              name="cart_data"
+              id="cartData"
+            >
 
-              <label class="form-label fw-semibold">
-                Nama Lengkap
-              </label>
+            <div class="row g-4">
 
-              <input
-                type="text"
-                name="customer_name"
-                class="form-control form-control-lg"
-                placeholder="Masukkan nama lengkap"
-                required
-              >
+              <!-- LEFT -->
+              <div class="col-lg-6">
 
-            </div>
+                <!-- NAMA -->
+                <div class="mb-4">
 
-            <!-- NOMOR HP -->
-            <div class="mb-4">
+                  <label class="form-label fw-semibold">
+                    Nama Lengkap
+                  </label>
 
-              <label class="form-label fw-semibold">
-                Nomor HP
-              </label>
-
-              <input
-                type="text"
-                name="phone"
-                class="form-control form-control-lg"
-                placeholder="08xxxxxxxxxx"
-                required
-              >
-
-            </div>
-
-            <!-- TANGGAL -->
-            <div class="mb-4">
-
-              <label class="form-label fw-semibold">
-                Tanggal Booking
-              </label>
-
-              <input
-                type="date"
-                id="bookingDate"
-                name="booking_date"
-                class="form-control form-control-lg"
-                required
-              >
-
-            </div>
-
-            <!-- JAM -->
-            <div class="mb-4">
-
-              <label class="form-label fw-semibold">
-                Jam Booking
-              </label>
-
-              <input
-                type="time"
-                id="bookingTime"
-                name="booking_time"
-                class="form-control form-control-lg"
-                required
-              >
-
-            </div>
-
-            <!-- FILTER KATEGORI -->
-            <div class="mb-4">
-
-              <label class="form-label fw-semibold">
-                Filter Kategori
-              </label>
-
-              <select
-                id="categoryFilter"
-                class="form-select form-select-lg"
-              >
-
-                <option value="">
-                  Semua Kategori
-                </option>
-
-                <option value="Futsal">
-                  Futsal
-                </option>
-
-                <option value="Badminton">
-                  Badminton
-                </option>
-
-                <option value="Basket">
-                  Basket
-                </option>
-
-              </select>
-
-            </div>
-
-            <!-- PILIH LAPANGAN -->
-            <div class="mb-4">
-
-              <label class="form-label fw-semibold">
-                Pilih Lapangan
-              </label>
-
-              <select
-                name="field_id"
-                id="fieldSelect"
-                class="form-select form-select-lg"
-                required
-              >
-
-                <option value="">
-                  -- Pilih Lapangan --
-                </option>
-
-                {% for field in fields %}
-
-                  <option
-                    value="{{ field.id }}"
-                    data-category="{{ field.category }}"
+                  <input
+                    type="text"
+                    id="customerName"
+                    class="form-control form-control-lg"
+                    placeholder="Masukkan nama lengkap"
+                    required
                   >
 
-                    {{ field.name }}
-                    -
-                    {{ field.category }}
-                    -
-                    Rp {{ field.price }}
+                </div>
 
-                  </option>
+                <!-- HP -->
+                <div class="mb-4">
 
-                {% endfor %}
+                  <label class="form-label fw-semibold">
+                    Nomor HP
+                  </label>
 
-              </select>
+                  <input
+                    type="text"
+                    id="phone"
+                    class="form-control form-control-lg"
+                    placeholder="08xxxxxxxxxx"
+                    required
+                  >
+
+                </div>
+
+                <!-- TANGGAL -->
+                <div class="mb-4">
+
+                  <label class="form-label fw-semibold">
+                    Tanggal Booking
+                  </label>
+
+                  <input
+                    type="date"
+                    id="bookingDate"
+                    class="form-control form-control-lg"
+                    required
+                  >
+
+                </div>
+
+                <!-- FILTER -->
+                <div class="mb-4">
+
+                  <label class="form-label fw-semibold">
+                    Filter Kategori
+                  </label>
+
+                  <select
+                    id="categoryFilter"
+                    class="form-select form-select-lg"
+                  >
+
+                    <option value="">
+                      Semua Kategori
+                    </option>
+
+                    <option value="Futsal">
+                      Futsal
+                    </option>
+
+                    <option value="Badminton">
+                      Badminton
+                    </option>
+
+                    <option value="Basket">
+                      Basket
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <!-- FIELD -->
+                <div class="mb-4">
+
+                  <label class="form-label fw-semibold">
+                    Pilih Lapangan
+                  </label>
+
+                  <select
+                    id="fieldSelect"
+                    class="form-select form-select-lg"
+                    required
+                  >
+
+                    <option value="">
+                      -- Pilih Lapangan --
+                    </option>
+
+                    {% for field in fields %}
+
+                      <option
+                        value="{{ field.id }}"
+                        data-category="{{ field.category }}"
+                        data-price="{{ field.price }}"
+                        data-image="{{ field.image}}"
+                      >
+
+                        {{ field.name }}
+                        -
+                        {{ field.category }}
+                        -
+                        Rp {{ field.price }}
+
+                      </option>
+
+                    {% endfor %}
+
+                  </select>
+
+                </div>
+                
+                <!-- PREVIEW LAPANGAN -->
+<div class="mb-4">
+
+  <div class="card border-0 shadow-sm overflow-hidden rounded-4">
+
+    <img
+      id="fieldPreview"
+      src="https://images.unsplash.com/photo-1547347298-4074fc3086f0?q=80&w=1200"
+      class="img-fluid"
+      style="height:260px; object-fit:cover;"
+    >
+
+    <div class="card-body">
+
+      <h5 id="fieldPreviewName" class="fw-bold mb-1">
+        Preview Lapangan
+      </h5>
+
+      <p id="fieldPreviewCategory" class="text-muted mb-0">
+        Silakan pilih lapangan
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+                <!-- JAM -->
+                <div class="mb-4">
+
+                  <label class="form-label fw-semibold mb-3">
+                    Pilih Jam Booking
+                  </label>
+
+                  <input
+                    type="hidden"
+                    id="bookingTime"
+                  >
+
+                  <div
+                    id="timeSlotGrid"
+                    class="row g-2"
+                  >
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="08:00"
+                      >
+                        08:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="09:00"
+                      >
+                        09:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="10:00"
+                      >
+                        10:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="11:00"
+                      >
+                        11:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="12:00"
+                      >
+                        12:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="13:00"
+                      >
+                        13:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="14:00"
+                      >
+                        14:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="15:00"
+                      >
+                        15:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="16:00"
+                      >
+                        16:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="17:00"
+                      >
+                        17:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="18:00"
+                      >
+                        18:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="19:00"
+                      >
+                        19:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="20:00"
+                      >
+                        20:00
+                      </button>
+                    </div>
+
+                    <div class="col-4">
+                      <button
+                        type="button"
+                        class="time-slot-btn btn btn-outline-success w-100"
+                        data-time="21:00"
+                      >
+                        21:00
+                      </button>
+                    </div>
+
+                  </div>
+
+                  <div
+                    id="slotMessage"
+                    class="fw-bold mt-3"
+                  ></div>
+
+                </div>
+
+              </div>
+
+              <!-- RIGHT -->
+              <div class="col-lg-6">
+
+                <!-- DURASI -->
+                <div class="mb-4">
+
+                  <label class="form-label fw-semibold">
+                    Durasi Booking
+                  </label>
+
+                  <select
+                    id="durationSelect"
+                    class="form-select form-select-lg"
+                    required
+                  >
+
+                    <option value="1">
+                      1 Jam
+                    </option>
+
+                    <option value="2">
+                      2 Jam
+                    </option>
+
+                    <option value="3">
+                      3 Jam
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <!-- TOTAL -->
+                <div class="mb-4">
+
+                  <div class="card border-0 bg-warning-subtle rounded-4">
+
+                    <div class="card-body">
+
+                      <h6 class="fw-bold mb-2">
+                        Total Harga Booking Saat Ini
+                      </h6>
+
+                      <h2
+                        id="totalPrice"
+                        class="fw-bold mb-0"
+                      >
+                        Rp 0
+                      </h2>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <!-- ALERT -->
+                <div
+                  id="slotAlert"
+                  class="alert alert-danger d-none"
+                >
+
+                  Jadwal sudah penuh.
+
+                </div>
+
+                <!-- NOTE -->
+                <div class="mb-4">
+
+                  <label class="form-label fw-semibold">
+                    Catatan Tambahan
+                  </label>
+
+                  <textarea
+                    id="note"
+                    rows="4"
+                    class="form-control"
+                    placeholder="Contoh: booking untuk latihan tim"
+                  ></textarea>
+
+                </div>
+
+                <!-- PAYMENT -->
+                <div class="mb-4">
+
+                  <label class="form-label fw-semibold">
+                    Metode Pembayaran
+                  </label>
+
+                  <select
+                    name="payment_method"
+                    id="paymentMethod"
+                    class="form-select form-select-lg"
+                    required
+                  >
+
+                    <option value="">
+                      -- Pilih Pembayaran --
+                    </option>
+
+                    <option value="Transfer">
+                      Transfer Bank
+                    </option>
+
+                    <option value="QRIS">
+                      QRIS
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <!-- TRANSFER -->
+                <div
+                  id="transferBox"
+                  class="alert alert-primary d-none"
+                >
+
+                  <h5 class="fw-bold mb-3">
+                    Transfer Bank
+                  </h5>
+
+                  <p class="mb-1">
+                    Bank BCA
+                  </p>
+
+                  <p class="fw-bold fs-5">
+                    1234567890
+                  </p>
+
+                  <p class="mb-0">
+                    A/N SportBook
+                  </p>
+
+                </div>
+
+                <!-- QRIS -->
+                <div
+                  id="qrisBox"
+                  class="text-center d-none mb-4"
+                >
+
+                  <h5 class="fw-bold mb-3">
+                    Scan QRIS
+                  </h5>
+
+                  <img
+                    src="/media/qris/qris.png"
+                    class="img-fluid rounded shadow"
+                    style="max-width:250px;"
+                  >
+
+                </div>
+
+                <!-- UPLOAD -->
+                <div class="mb-3">
+
+                  <label class="form-label fw-semibold">
+                    Upload Bukti Pembayaran
+                  </label>
+
+                  <input
+                    type="file"
+                    id="paymentProof"
+                    name="payment_proof"
+                    class="form-control"
+                    accept="image/*"
+                    required
+                  >
+
+                </div>
+
+                <!-- PREVIEW -->
+                <div class="mb-4 text-center">
+
+                  <img
+                    id="previewImage"
+                    class="img-fluid rounded-4 shadow d-none"
+                    style="max-height:250px; object-fit:cover;"
+                  >
+
+                </div>
+
+                <!-- BUTTON -->
+                <button
+                  type="button"
+                  onclick="addBooking()"
+                  class="btn btn-dark w-100 mb-3"
+                >
+                  Tambah Booking
+                </button>
+
+              </div>
 
             </div>
 
-            <!-- ALERT SLOT -->
-            <div
-              id="slotAlert"
-              class="alert alert-danger d-none"
-            >
+            <!-- LIST -->
+            <div class="mt-4">
 
-              Jadwal sudah penuh karena telah dikonfirmasi admin.
-              Silakan pilih jam atau lapangan lain.
+              <div class="card border-0 bg-light rounded-4">
 
-            </div>
+                <div class="card-body">
 
-            <!-- CATATAN -->
-            <div class="mb-4">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
 
-              <label class="form-label fw-semibold">
-                Catatan Tambahan
-              </label>
+                    <h5 class="fw-bold mb-0">
+                      Daftar Booking
+                    </h5>
 
-              <textarea
-                name="note"
-                rows="4"
-                class="form-control"
-                placeholder="Contoh: booking untuk latihan tim"
-              ></textarea>
+                    <span class="badge bg-dark" id="bookingCount">
+                      0 Booking
+                    </span>
 
-            </div>
+                  </div>
 
-            <!-- METODE PEMBAYARAN -->
-            <div class="mb-4">
+                  <div id="bookingList"></div>
 
-              <label class="form-label fw-semibold">
-                Metode Pembayaran
-              </label>
+                  <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-center">
 
-              <select
-                name="payment_method"
-                id="paymentMethod"
-                class="form-select form-select-lg"
-                required
-              >
+                    <h5 class="fw-bold mb-0">
+                      Total Checkout
+                    </h5>
 
-                <option value="">
-                  -- Pilih Pembayaran --
-                </option>
+                    <h4 class="fw-bold text-success mb-0" id="grandTotal">
+                      Rp 0
+                    </h4>
 
-                <option value="Transfer">
-                  Transfer Bank
-                </option>
+                  </div>
 
-                <option value="QRIS">
-                  QRIS
-                </option>
+                </div>
 
-              </select>
+              </div>
 
             </div>
 
-            <!-- TRANSFER INFO -->
-            <div
-              id="transferBox"
-              class="alert alert-primary d-none"
-            >
-
-              <h5 class="fw-bold mb-3">
-                Transfer Bank
-              </h5>
-
-              <p class="mb-1">
-                Bank BCA
-              </p>
-
-              <p class="fw-bold fs-5">
-                1234567890
-              </p>
-
-              <p>
-                A/N SportBook
-              </p>
-
-            </div>
-
-            <!-- QRIS INFO -->
-            <div
-              id="qrisBox"
-              class="text-center d-none mb-4"
-            >
-
-              <h5 class="fw-bold mb-3">
-                Scan QRIS
-              </h5>
-
-              <img
-                src="/media/qris/qris.png"
-                class="img-fluid rounded shadow"
-                style="max-width:300px;"
-              >
-
-            </div>
-
-            <!-- UPLOAD -->
-            <div class="mb-4">
-
-              <label class="form-label fw-semibold">
-                Upload Bukti Pembayaran
-              </label>
-
-              <input
-                type="file"
-                name="payment_proof"
-                class="form-control"
-                accept="image/*"
-                required
-              >
-
-            </div>
-
-            <!-- INFO -->
-            <div class="alert alert-info">
-
-              <strong>Informasi:</strong>
-
-              Booking akan berstatus
-              <b>Pending</b>
-              hingga dikonfirmasi admin.
-
-            </div>
-
-            <!-- BUTTON -->
+            <!-- SUBMIT -->
             <button
+              type="submit"
               id="bookingButton"
-              class="btn btn-warning btn-lg w-100 fw-bold shadow"
+              class="btn btn-warning btn-lg w-100 fw-bold shadow mt-4"
             >
 
               Booking Sekarang
@@ -351,31 +644,44 @@
 
 </div>
 
-<!-- BOOTSTRAP -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- SCRIPT -->
 <script>
+
+// ==========================================
+// ELEMENT
+// ==========================================
+
+const paymentMethod = document.getElementById('paymentMethod')
+const transferBox = document.getElementById('transferBox')
+const qrisBox = document.getElementById('qrisBox')
+const categoryFilter = document.getElementById('categoryFilter')
+const fieldSelect = document.getElementById('fieldSelect')
+const bookingDate = document.getElementById('bookingDate')
+const bookingTime = document.getElementById('bookingTime')
+const durationSelect = document.getElementById('durationSelect')
+const totalPrice = document.getElementById('totalPrice')
+const bookingList = document.getElementById('bookingList')
+const bookingCount = document.getElementById('bookingCount')
+const grandTotal = document.getElementById('grandTotal')
+const cartData = document.getElementById('cartData')
+const paymentProof = document.getElementById('paymentProof')
+const previewImage = document.getElementById('previewImage')
+const slotMessage = document.getElementById('slotMessage')
+const fieldPreview = document.getElementById('fieldPreview')
+const fieldPreviewName = document.getElementById('fieldPreviewName')
+const fieldPreviewCategory = document.getElementById('fieldPreviewCategory')
+
+let bookingItems = []
+
 
 // ==========================================
 // PAYMENT METHOD
 // ==========================================
-
-const paymentMethod =
-  document.getElementById('paymentMethod')
-
-const transferBox =
-  document.getElementById('transferBox')
-
-const qrisBox =
-  document.getElementById('qrisBox')
 
 paymentMethod.addEventListener('change', function(){
 
   if(this.value === 'Transfer'){
 
     transferBox.classList.remove('d-none')
-
     qrisBox.classList.add('d-none')
 
   }
@@ -383,7 +689,6 @@ paymentMethod.addEventListener('change', function(){
   else if(this.value === 'QRIS'){
 
     qrisBox.classList.remove('d-none')
-
     transferBox.classList.add('d-none')
 
   }
@@ -391,7 +696,6 @@ paymentMethod.addEventListener('change', function(){
   else{
 
     transferBox.classList.add('d-none')
-
     qrisBox.classList.add('d-none')
 
   }
@@ -400,21 +704,14 @@ paymentMethod.addEventListener('change', function(){
 
 
 // ==========================================
-// FILTER KATEGORI
+// FILTER CATEGORY
 // ==========================================
-
-const categoryFilter =
-  document.getElementById('categoryFilter')
-
-const fieldSelect =
-  document.getElementById('fieldSelect')
 
 categoryFilter.addEventListener('change', function(){
 
   const selectedCategory = this.value
 
-  const options =
-    fieldSelect.querySelectorAll('option')
+  const options = fieldSelect.querySelectorAll('option')
 
   options.forEach(option => {
 
@@ -423,20 +720,12 @@ categoryFilter.addEventListener('change', function(){
     const category =
       option.getAttribute('data-category')
 
-    if(
+    option.hidden = !(
+
       selectedCategory === '' ||
       category === selectedCategory
-    ){
 
-      option.hidden = false
-
-    }
-
-    else{
-
-      option.hidden = true
-
-    }
+    )
 
   })
 
@@ -444,101 +733,400 @@ categoryFilter.addEventListener('change', function(){
 
 
 // ==========================================
-// CHECK SLOT REALTIME
+// CALCULATE PRICE
 // ==========================================
 
-const bookingDate =
-  document.getElementById('bookingDate')
+function calculatePrice(){
 
-const bookingTime =
-  document.getElementById('bookingTime')
+  const selectedOption =
+    fieldSelect.options[fieldSelect.selectedIndex]
 
-const slotAlert =
-  document.getElementById('slotAlert')
+  const price =
+    selectedOption.getAttribute('data-price')
 
-const bookingButton =
-  document.getElementById('bookingButton')
+  const duration =
+    durationSelect.value
+
+  if(!price){
+
+    totalPrice.innerHTML = 'Rp 0'
+    return
+
+  }
+
+  const total =
+    parseInt(price) * parseInt(duration)
+
+  totalPrice.innerHTML =
+    'Rp ' + total.toLocaleString('id-ID')
+
+}
+
+fieldSelect.addEventListener('change', function(){
+
+  const selectedOption =
+    this.options[this.selectedIndex]
+
+  const image =
+    selectedOption.getAttribute('data-image')
+
+  const category =
+    selectedOption.getAttribute('data-category')
+
+  if(image){
+
+    fieldPreview.src = image
+
+    fieldPreviewName.innerHTML =
+      selectedOption.text
+
+    fieldPreviewCategory.innerHTML =
+      category
+
+  }
+
+  calculatePrice()
+  loadBookedTimes()
+
+})
+durationSelect.addEventListener('change', calculatePrice)
 
 
-async function checkSlot(){
+// ==========================================
+// IMAGE PREVIEW
+// ==========================================
 
-  const fieldId =
-    fieldSelect.value
+paymentProof.addEventListener('change', function(){
 
-  const booking_date =
-    bookingDate.value
+  const file = this.files[0]
 
-  const booking_time =
-    bookingTime.value
+  if(file){
 
-  if(
-    !fieldId ||
-    !booking_date ||
-    !booking_time
-  ){
+    previewImage.src =
+      URL.createObjectURL(file)
+
+    previewImage.classList.remove('d-none')
+
+  }
+
+})
+
+
+// ==========================================
+// LOAD BOOKED TIMES
+// ==========================================
+
+async function loadBookedTimes(){
+
+  const fieldId = fieldSelect.value
+  const date = bookingDate.value
+
+  if(!fieldId || !date){
 
     return
 
   }
 
   const response = await fetch(
-    `/check-slot/?field_id=${fieldId}&booking_date=${booking_date}&booking_time=${booking_time}`
+
+    `/get-booked-times/?field_id=${fieldId}&booking_date=${date}`
+
   )
 
   const data = await response.json()
 
-  if(data.exists){
+  const bookedTimes =
+    data.booked_times || []
 
-    slotAlert.classList.remove('d-none')
+  const buttons =
+    document.querySelectorAll('.time-slot-btn')
 
-    bookingButton.disabled = true
+  buttons.forEach(button => {
 
-    bookingButton.classList.remove('btn-warning')
+    const time =
+      button.dataset.time
 
-    bookingButton.classList.add('btn-danger')
+    // RESET
+    button.disabled = false
 
-    fieldSelect.classList.add('border-danger')
+    button.classList.remove(
+      'btn-danger',
+      'btn-warning'
+    )
 
-    bookingTime.classList.add('border-danger')
+    button.classList.add(
+      'btn-outline-success'
+    )
 
-    bookingDate.classList.add('border-danger')
+    button.innerHTML = time
 
-  }
+    // FULL
+    if(bookedTimes.includes(time)){
 
-  else{
+      button.disabled = true
 
-    slotAlert.classList.add('d-none')
+      button.classList.remove(
+        'btn-outline-success'
+      )
 
-    bookingButton.disabled = false
+      button.classList.add(
+        'btn-danger'
+      )
 
-    bookingButton.classList.remove('btn-danger')
+      button.innerHTML =
+        `${time}<br>Full`
 
-    bookingButton.classList.add('btn-warning')
+    }
 
-    fieldSelect.classList.remove('border-danger')
-
-    bookingTime.classList.remove('border-danger')
-
-    bookingDate.classList.remove('border-danger')
-
-  }
+  })
 
 }
 
 
+// ==========================================
+// SLOT CLICK
+// ==========================================
+
+document.querySelectorAll('.time-slot-btn').forEach(button => {
+
+  button.addEventListener('click', function(){
+
+    if(this.disabled) return
+
+    document.querySelectorAll('.time-slot-btn').forEach(btn => {
+
+      if(!btn.disabled){
+
+        btn.classList.remove(
+          'btn-warning'
+        )
+
+        btn.classList.add(
+          'btn-outline-success'
+        )
+
+      }
+
+    })
+
+    this.classList.remove(
+      'btn-outline-success'
+    )
+
+    this.classList.add(
+      'btn-warning'
+    )
+
+    bookingTime.value =
+      this.dataset.time
+
+    slotMessage.innerHTML =
+      `Jam dipilih: ${this.dataset.time}`
+
+  })
+
+})
+
+
+// ==========================================
+// ADD BOOKING
+// ==========================================
+
+function addBooking(){
+
+  const fieldOption =
+    fieldSelect.options[fieldSelect.selectedIndex]
+
+  if(
+
+    !fieldSelect.value ||
+    !bookingDate.value ||
+    !bookingTime.value
+
+  ){
+
+    alert('Lengkapi data booking.')
+    return
+
+  }
+
+  const price = parseInt(
+    fieldOption.getAttribute('data-price')
+  )
+
+  const duration =
+    parseInt(durationSelect.value)
+
+  const total =
+    price * duration
+
+  const bookingItem = {
+
+    field_id: fieldSelect.value,
+
+    field_name: fieldOption.text,
+
+    booking_date: bookingDate.value,
+
+    booking_time: bookingTime.value,
+
+    duration: duration,
+
+    customer_name:
+      document.getElementById('customerName').value,
+
+    phone:
+      document.getElementById('phone').value,
+
+    note:
+      document.getElementById('note').value,
+
+    total_price: total
+
+  }
+
+  bookingItems.push(bookingItem)
+
+  cartData.value =
+    JSON.stringify(bookingItems)
+
+  renderBookingList()
+
+}
+
+
+// ==========================================
+// RENDER LIST
+// ==========================================
+
+function renderBookingList(){
+
+  bookingList.innerHTML = ''
+
+  let totalCheckout = 0
+
+  bookingItems.forEach((item, index) => {
+
+    totalCheckout += item.total_price
+
+    bookingList.innerHTML += `
+
+      <div class="card border-0 shadow-sm mb-3">
+
+        <div class="card-body">
+
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+            <div>
+
+              <h5 class="fw-bold mb-2">
+                ${item.field_name}
+              </h5>
+
+              <p class="mb-1">
+                📅 ${item.booking_date}
+              </p>
+
+              <p class="mb-1">
+                ⏰ ${item.booking_time}
+              </p>
+
+              <p class="mb-1">
+                ⌛ ${item.duration} Jam
+              </p>
+
+              <p class="mb-0 fw-bold text-success">
+                Rp ${item.total_price.toLocaleString('id-ID')}
+              </p>
+
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-danger btn-sm"
+              onclick="removeBooking(${index})"
+            >
+
+              Hapus
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    `
+
+  })
+
+  bookingCount.innerHTML =
+    `${bookingItems.length} Booking`
+
+  grandTotal.innerHTML =
+    'Rp ' + totalCheckout.toLocaleString('id-ID')
+
+}
+
+
+// ==========================================
+// REMOVE BOOKING
+// ==========================================
+
+function removeBooking(index){
+
+  bookingItems.splice(index, 1)
+
+  cartData.value =
+    JSON.stringify(bookingItems)
+
+  renderBookingList()
+
+}
+
+
+// ==========================================
+// SUBMIT VALIDATION
+// ==========================================
+
+document.getElementById('bookingForm')
+.addEventListener('submit', function(e){
+
+  if(bookingItems.length === 0){
+
+    e.preventDefault()
+
+    alert('Tambahkan minimal 1 booking.')
+
+  }
+
+})
+
+
+// ==========================================
+// MIN DATE
+// ==========================================
+
+const today = new Date()
+
+today.setMinutes(
+  today.getMinutes() -
+  today.getTimezoneOffset()
+)
+
+bookingDate.min =
+  today.toISOString().split('T')[0]
+
+
+// ==========================================
+// EVENT
+// ==========================================
+
+
 bookingDate.addEventListener(
   'change',
-  checkSlot
-)
-
-bookingTime.addEventListener(
-  'change',
-  checkSlot
-)
-
-fieldSelect.addEventListener(
-  'change',
-  checkSlot
+  loadBookedTimes
 )
 
 </script>

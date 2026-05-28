@@ -1,11 +1,12 @@
 from django.urls import path
+
 from . import views
 
 
 urlpatterns = [
 
     # ==========================================
-    # HOME
+    # HOME / LANDING PAGE / DASHBOARD
     # ==========================================
 
     path(
@@ -25,14 +26,29 @@ urlpatterns = [
     ),
 
     # ==========================================
-    # CEK STATUS BOOKING
+    # DETAIL BOOKING
     # ==========================================
-     path(
+
+    path(
+        'booking-detail/<int:booking_id>/',
+        views.booking_detail,
+        name='booking_detail'
+    ),
+
+    # ==========================================
+    # AJAX CHECK SLOT
+    # ==========================================
+
+    path(
         'check-slot/',
         views.check_slot,
         name='check_slot'
     ),
-    
+
+    # ==========================================
+    # CEK STATUS BOOKING
+    # ==========================================
+
     path(
         'check-booking/',
         views.check_booking,
@@ -67,5 +83,29 @@ urlpatterns = [
         'cancel-booking/<int:booking_id>/',
         views.cancel_booking,
         name='cancel_booking'
+    ),
+
+    path(
+        'get-booked-times/',
+        views.get_booked_times,
+        name='get_booked_times'
+    ),
+
+    path(
+    'admin-dashboard/',
+    views.admin_dashboard,
+    name='admin_dashboard'
+    ),
+
+    path(
+        'admin-booking-confirm/<int:booking_id>/',
+        views.admin_booking_confirm,
+        name='admin_booking_confirm'
+    ),
+
+    path(
+        'admin-booking-cancel/<int:booking_id>/',
+        views.admin_booking_cancel,
+        name='admin_booking_cancel'
     ),
 ]
