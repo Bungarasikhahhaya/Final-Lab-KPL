@@ -108,4 +108,29 @@ urlpatterns = [
         views.admin_booking_cancel,
         name='admin_booking_cancel'
     ),
+    
+    path(
+    'api/bookings/',
+    views.api_get_bookings
+    ),
+
+    path(
+        'api/bookings/create/',
+        views.api_create_booking
+    ),
+
+    path(
+        'api/bookings/<int:booking_id>/',
+        views.api_get_booking
+    ),
+
+    path(
+        'api/bookings/<int:booking_id>/update/',
+        views.api_update_booking
+    ),
+
+    path(
+        'api/bookings/<int:booking_id>/delete/',
+        views.api_delete_booking
+    ),
 ]

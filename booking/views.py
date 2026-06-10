@@ -14,6 +14,8 @@ from .models import Field, Booking
 
 from datetime import datetime, timedelta
 
+from django.views.decorators.csrf import csrf_exempt
+
 import json
 import uuid
 
@@ -111,6 +113,7 @@ def home(request):
 # BOOKING PAGE
 # ==========================================
 
+@csrf_exempt
 @login_required(login_url='/login/')
 def booking_page(request):
 
@@ -816,3 +819,215 @@ def admin_booking_cancel(request, booking_id):
     )
 
     return redirect('admin_dashboard')
+
+# ==========================================
+# API - CREATE BOOKING
+# ==========================================
+
+@csrf_exempt
+def api_create_booking(request):
+
+    if request.method != 'POST':
+        return JsonResponse({
+            'status': 'fail',
+            'message': 'Method tidak diizinkan'
+        }, status=405)
+
+    try:
+
+        data = json.loads(request.body)
+
+        field = Field.objects.get(
+            id=data['field_id']
+        )
+
+        booking = Booking.objects.create(
+
+            customer_name=data['customer_name'],
+
+            phone=data['phone'],
+
+            field=field,
+
+            booking_date=data['booking_date'],
+
+            booking_time=data['booking_time'],
+
+            duration=data['duration'],
+
+            total_price=field.price * int(data['duration']),
+
+            status='Pending'
+
+        )
+
+        return JsonResponse({
+
+            'status': 'success',
+
+            'message': 'Booking berhasil dibuat',
+
+            'data': {
+                'booking_id': booking.id
+            }
+
+        }, status=201)
+
+    except Exception as e:
+
+        return JsonResponse({
+
+            'status': 'fail',
+
+            'message': str(e)
+
+        }, status=400)
+        
+        # ==========================================
+# API - GET ALL BOOKING
+# ==========================================
+
+def api_get_bookings(request):
+
+    bookings = Booking.objects.all()
+
+    data = []
+
+    for booking in bookings:
+
+        data.append({
+
+            'id': booking.id,
+
+            'customer_name': booking.customer_name,
+
+            'phone': booking.phone,
+
+            'field': booking.field.name,
+
+            'booking_date': str(booking.booking_date),
+
+            'booking_time': str(booking.booking_time),
+
+            'status': booking.status
+
+        })
+
+    return JsonResponse({
+
+        'status': 'success',
+
+        'data': data
+
+    })
+    
+    # ==========================================
+# API - GET DETAIL BOOKING
+# ==========================================
+
+def api_get_booking(request, booking_id):
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id
+    )
+
+    return JsonResponse({
+
+        'status': 'success',
+
+        'data': {
+
+            'id': booking.id,
+
+            'customer_name': booking.customer_name,
+
+            'phone': booking.phone,
+
+            'field': booking.field.name,
+
+            'booking_date': str(
+                booking.booking_date
+            ),
+
+            'booking_time': str(
+                booking.booking_time
+            ),
+
+            'duration': booking.duration,
+
+            'status': booking.status
+
+        }
+
+    })
+    
+    # ==========================================
+# API - UPDATE BOOKING
+# ==========================================
+
+@csrf_exempt
+def api_update_booking(request, booking_id):
+
+    if request.method != 'PUT':
+
+        return JsonResponse({
+            'message': 'Method tidak diizinkan'
+        }, status=405)
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id
+    )
+
+    data = json.loads(
+        request.body
+    )
+
+    booking.customer_name = data.get(
+        'customer_name',
+        booking.customer_name
+    )
+
+    booking.phone = data.get(
+        'phone',
+        booking.phone
+    )
+
+    booking.save()
+
+    return JsonResponse({
+
+        'status': 'success',
+
+        'message': 'Booking berhasil diperbarui'
+
+    })
+    
+    # ==========================================
+# API - DELETE BOOKING
+# ==========================================
+
+@csrf_exempt
+def api_delete_booking(request, booking_id):
+
+    if request.method != 'DELETE':
+
+        return JsonResponse({
+            'message': 'Method tidak diizinkan'
+        }, status=405)
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id
+    )
+
+    booking.delete()
+
+    return JsonResponse({
+
+        'status': 'success',
+
+        'message': 'Booking berhasil dihapus'
+
+    })
